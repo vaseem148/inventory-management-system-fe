@@ -1,0 +1,314 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import '@fontsource-variable/readex-pro';
+
+/* On screens only: paper always gets the light colours. */
+@custom-variant dark {
+  @media screen {
+    &:where(.dark, .dark *) {
+      @slot;
+    }
+  }
+}
+/* A big screen with a mouse. Phone mode is shown inside a phone there; a tablet on the floor gets the whole screen. */
+@custom-variant desk (@media (min-width: 64rem) and (pointer: fine));
+/* A laptop screen: the menu moves closer together instead of scrolling. */
+@custom-variant short (@media (min-width: 64rem) and (max-height: 60rem));
+
+/*
+ * Najma's palette: palm green for what moves the work, saffron for attention, pomegranate for danger,
+ * warm sand by day and a deep night blue-green after dark.
+ */
+:root {
+  --radius: 0.8rem;
+  --background: oklch(0.972 0.013 84);
+  --foreground: oklch(0.255 0.032 205);
+  --card: oklch(0.993 0.006 84);
+  --card-foreground: var(--foreground);
+  --popover: oklch(0.995 0.005 84);
+  --muted: oklch(0.935 0.017 84);
+  --muted-foreground: oklch(0.47 0.03 205);
+  --border: oklch(0.885 0.02 84);
+  --input: oklch(0.86 0.022 84);
+  --primary: oklch(0.47 0.085 178);
+  --primary-strong: oklch(0.4 0.08 180);
+  --primary-foreground: oklch(0.985 0.008 84);
+  --primary-soft: oklch(0.92 0.04 175);
+  --accent: oklch(0.76 0.15 72);
+  --accent-foreground: oklch(0.29 0.06 60);
+  --accent-soft: oklch(0.94 0.055 80);
+  --danger: oklch(0.52 0.18 22);
+  --danger-soft: oklch(0.94 0.04 22);
+  --warning: oklch(0.7 0.14 70);
+  --warning-soft: oklch(0.95 0.05 85);
+  --success: oklch(0.5 0.11 158);
+  --success-soft: oklch(0.94 0.04 160);
+  --info: oklch(0.5 0.1 240);
+  --info-soft: oklch(0.94 0.03 240);
+  --ring: oklch(0.56 0.1 178);
+  --sidebar: oklch(0.948 0.02 84);
+  --sidebar-foreground: var(--foreground);
+  --chart-1: oklch(0.5 0.09 178);
+  --chart-2: oklch(0.74 0.14 72);
+  --chart-3: oklch(0.58 0.15 25);
+  --chart-4: oklch(0.6 0.08 250);
+  --chart-5: oklch(0.65 0.1 140);
+  --heat-0: oklch(0.95 0.02 84);
+  --heat-1: oklch(0.9 0.06 160);
+  --heat-2: oklch(0.8 0.1 165);
+  --heat-3: oklch(0.67 0.11 172);
+  --heat-4: oklch(0.52 0.1 180);
+  --heat-5: oklch(0.38 0.08 190);
+  --shadow: 0 1px 2px oklch(0.3 0.03 60 / 0.06), 0 6px 24px -12px oklch(0.3 0.04 60 / 0.18);
+}
+
+@media screen {
+  .dark {
+    --background: oklch(0.165 0.022 215);
+    --foreground: oklch(0.93 0.014 84);
+    --card: oklch(0.205 0.024 214);
+    --card-foreground: var(--foreground);
+    --popover: oklch(0.225 0.025 214);
+    --muted: oklch(0.25 0.022 214);
+    --muted-foreground: oklch(0.72 0.022 200);
+    --border: oklch(0.3 0.024 214);
+    --input: oklch(0.34 0.026 214);
+    --primary: oklch(0.74 0.1 172);
+    --primary-strong: oklch(0.8 0.1 170);
+    --primary-foreground: oklch(0.18 0.03 210);
+    --primary-soft: oklch(0.3 0.05 185);
+    --accent: oklch(0.8 0.13 76);
+    --accent-foreground: oklch(0.22 0.04 60);
+    --accent-soft: oklch(0.32 0.05 75);
+    --danger: oklch(0.7 0.16 22);
+    --danger-soft: oklch(0.3 0.07 22);
+    --warning: oklch(0.8 0.13 78);
+    --warning-soft: oklch(0.32 0.05 78);
+    --success: oklch(0.74 0.12 158);
+    --success-soft: oklch(0.29 0.05 160);
+    --info: oklch(0.74 0.09 240);
+    --info-soft: oklch(0.3 0.05 240);
+    --ring: oklch(0.74 0.1 172);
+    --sidebar: oklch(0.185 0.024 214);
+    --chart-1: oklch(0.74 0.1 172);
+    --chart-2: oklch(0.8 0.13 76);
+    --chart-3: oklch(0.7 0.15 25);
+    --chart-4: oklch(0.72 0.08 250);
+    --chart-5: oklch(0.76 0.1 140);
+    --heat-0: oklch(0.24 0.02 214);
+    --heat-1: oklch(0.32 0.05 190);
+    --heat-2: oklch(0.42 0.07 182);
+    --heat-3: oklch(0.54 0.09 176);
+    --heat-4: oklch(0.66 0.1 172);
+    --heat-5: oklch(0.8 0.1 168);
+    --shadow: 0 1px 2px oklch(0 0 0 / 0.3), 0 8px 28px -14px oklch(0 0 0 / 0.6);
+  }
+}
+
+@theme inline {
+  --font-sans: 'Readex Pro Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --shadow-soft: var(--shadow);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    background: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: 'ss01';
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--color-accent) 45%, transparent);
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+  }
+  /* A wide table scrolls inside its card; without this it would stretch the card, and with it the page. */
+  :where(.grid) > * {
+    min-width: 0;
+  }
+}
+
+@layer components {
+  .field {
+    @apply flex flex-col gap-1.5 text-sm;
+  }
+  .field > span:first-child {
+    @apply font-medium text-foreground/80;
+  }
+  .input {
+    @apply h-10 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground max-md:h-11 max-md:text-base shadow-xs transition-colors outline-none placeholder:text-muted-foreground/80 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 disabled:opacity-60 aria-invalid:border-danger;
+  }
+  select.input {
+    @apply pe-8;
+  }
+  textarea.input {
+    @apply h-auto min-h-20 py-2;
+  }
+  .table {
+    @apply w-full border-collapse text-sm;
+  }
+  .table th {
+    @apply border-b px-3 py-2.5 text-start text-[13px] font-medium whitespace-nowrap text-muted-foreground;
+  }
+  .table td {
+    @apply border-b border-border/70 px-3 py-2.5 align-middle;
+  }
+  /* Codes, amounts and dates are read as one word; a name keeps room for a few of them. */
+  .table td.num,
+  .table td > .num.link {
+    @apply whitespace-nowrap;
+  }
+  .table td:has(> .link:not(.num)) {
+    @apply min-w-48;
+  }
+  /* A thumb needs 44 px; the row keeps its height. */
+  .table td > .link {
+    @apply relative max-md:after:absolute max-md:after:-inset-x-2 max-md:after:-inset-y-3.5 max-md:after:content-[''];
+  }
+  /* Hidden labels (sr-only) in the part that is scrolled out would widen the page if they were not held here. */
+  .scroll-thin {
+    @apply relative;
+  }
+  /* The outer cells line up with the title of the card around the table. */
+  .table tr > :first-child {
+    @apply ps-5;
+  }
+  .table tr > :last-child {
+    @apply pe-5;
+  }
+  .table.inset tr > :first-child {
+    @apply ps-2.5;
+  }
+  .table.inset tr > :last-child {
+    @apply pe-2.5;
+  }
+  .table tbody tr {
+    @apply transition-colors hover:bg-muted/50;
+  }
+  .table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+  .kbd {
+    @apply inline-flex h-5 min-w-5 items-center justify-center rounded border bg-muted px-1 font-sans text-[13px] leading-none text-muted-foreground;
+  }
+  .link {
+    @apply font-medium text-primary underline-offset-4 hover:underline;
+  }
+}
+
+@layer utilities {
+  /* Quantities and money line up in columns. */
+  .num {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: 'tnum';
+  }
+  .stars {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23000' stroke-opacity='.05'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .dark .stars {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.05'%3E%3Crect x='18' y='18' width='20' height='20'/%3E%3Crect x='18' y='18' width='20' height='20' transform='rotate(45 28 28)'/%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hatch {
+    background-image: repeating-linear-gradient(
+      135deg,
+      color-mix(in oklch, var(--color-danger) 55%, transparent) 0 2px,
+      transparent 2px 7px
+    );
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* A printed page is the document alone, dark on white, whatever theme the screen has. See Paper.svelte. */
+@page {
+  margin: 14mm;
+}
+@media print {
+  :root {
+    --background: white;
+    --card: white;
+    --shadow: none;
+    color-scheme: light !important;
+  }
+  body {
+    min-height: 0;
+  }
+  tr,
+  dl {
+    break-inside: avoid;
+  }
+  .scroll-thin {
+    overflow: visible;
+  }
+  main svg[data-paper] {
+    width: 100%;
+    height: auto;
+  }
+  [data-sonner-toaster] {
+    display: none !important;
+  }
+}

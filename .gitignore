@@ -1,0 +1,10 @@
+node_modules/
+.svelte-kit/
+.vercel/
+/build/
+/src/lib/paraglide/
+*.tsbuildinfo
+.env
+.env.*
+!.env.example
+project.inlang/cache/

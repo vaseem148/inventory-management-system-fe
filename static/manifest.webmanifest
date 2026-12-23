@@ -1,0 +1,11 @@
+{
+  "name": "Makhzan",
+  "short_name": "Makhzan",
+  "description": "Multi-warehouse inventory for a fictional UAE food distributor.",
+  "start_url": "/m",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f1e7",
+  "theme_color": "#1f6f66",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

@@ -1,0 +1,10 @@
+pnpm-lock.yaml
+.svelte-kit
+build
+.vercel
+src/lib/paraglide
+src/lib/api/schema.d.ts
+docs/screenshots
+static
+project.inlang/*
+!project.inlang/settings.json
