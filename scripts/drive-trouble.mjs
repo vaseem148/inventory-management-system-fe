@@ -89,6 +89,23 @@ async function pickPage(page) {
   return Number(await page.$eval('[data-pick-task]', (el) => el.getAttribute('data-pick-task')))
 }
 
+/** A finger that taps a button again at the first moment the button lets it, before the page has changed to `next`. */
+async function tapTwice(page, selector, next) {
+  await page.$eval(selector, (button) => {
+    const start = location.pathname
+    new MutationObserver(() => {
+      if (!button.disabled && location.pathname === start) button.click()
+    }).observe(button, { attributeFilter: ['disabled'] })
+    button.click()
+  })
+  await page.waitForFunction(
+    (path) => new RegExp(path).test(location.pathname),
+    { timeout: 20_000 },
+    next.source,
+  )
+  await sleep(1000)
+}
+
 /** The account menu opens on a real pointer, not on element.click(). */
 async function signOut(page) {
   await page.waitForSelector('[data-user-menu]')
@@ -145,6 +162,35 @@ try {
     },
   )
 
+  await step('a second click on "save" while the page changes makes no second order', async () => {
+    const orders = async () =>
+      (await manager.get(`/api/purchase-orders?supplier=${supplier.id}&limit=1`))[0]?.total ?? 0
+    const before = await orders()
+    await open(
+      page,
+      `/purchase-orders/new?supplier=${supplier.id}&item=${offers[0].itemId}&warehouse=${warehouse.id}`,
+    )
+    await page.waitForSelector(`[data-po-line="${offers[0].sku}"]`, { timeout: 20_000 })
+    await tapTwice(page, '[data-po-save]', /^\/purchase-orders\/\d+$/)
+    must((await orders()) === before + 1, `${(await orders()) - before} orders instead of one`)
+    const id = Number(new URL(page.url()).pathname.split('/').pop())
+    await manager.post(`/api/purchase-orders/${id}/status`, { status: 'cancelled' })
+    return 'one draft after two clicks'
+  })
+
+  await step('a second click on "start" while the page changes starts no second count', async () => {
+    const counts = async () => (await manager.get('/api/counts?limit=200')).map((count) => count.id)
+    const before = await counts()
+    await open(page, '/counts')
+    await click(page, '[data-new-count]')
+    await page.waitForSelector('[data-count-save]:not([disabled])')
+    await tapTwice(page, '[data-count-save]', /^\/counts\/\d+$/)
+    const made = (await counts()).filter((id) => !before.includes(id))
+    for (const id of made) await manager.post(`/api/counts/${id}/cancel`)
+    must(made.length === 1, `${made.length} counts instead of one`)
+    return 'one count after two clicks'
+  })
+
   await step('a double click on "receive" books one receipt', async () => {
     const po = await manager.post('/api/purchase-orders', {
       supplierId: supplier.id,
@@ -172,6 +218,33 @@ try {
     for (const o of offers) must(text.includes(o.name), `${o.name} is not in the receipts of the page`)
     await look(page)
     return `${received.number}: ${[...numbers][0]} with ${received.receipts.length} lines`
+  })
+
+  await step('a second click after a part has arrived does not book the rest', async () => {
+    const [offer] = offers
+    const po = await manager.post('/api/purchase-orders', {
+      supplierId: supplier.id,
+      warehouseId: warehouse.id,
+      lines: [{ itemId: offer.itemId, qty: 2 * Math.max(offer.moq, offer.packSize) }],
+    })
+    await manager.post(`/api/purchase-orders/${po.id}/status`, { status: 'sent' })
+    const received = async () => (await manager.get(`/api/purchase-orders/${po.id}`)).lines[0].qtyReceived
+    await open(page, `/receiving/${po.id}`)
+    await page.waitForSelector('[data-receive-form] [data-qty]')
+    await page.$eval('[data-receive-form] [data-qty]', (input) => {
+      input.value = '1'
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await page.$eval('[data-receive-submit]', (button) => {
+      new MutationObserver(() => {
+        if (!button.disabled) button.click()
+      }).observe(button, { attributeFilter: ['disabled'] })
+      button.click()
+    })
+    await until('the first part', async () => (await received()) > 0)
+    await sleep(1500)
+    must((await received()) === 1, `${await received()} booked instead of 1`)
+    return `${po.number}: 1 booked, the rest is still open`
   })
 
   // --- Numbers that must agree ---------------------------------------------------------------------------------
@@ -434,6 +507,59 @@ try {
       must(paper.head.includes(en.company) && /by \w+/.test(paper.head), `the head says "${paper.head}"`)
       must(paper.backgroundColor === 'rgb(255, 255, 255)', `the paper is ${paper.backgroundColor}`)
       must(paper.lightness < 0.4, `the ink is as light as ${paper.lightness}`)
+      return number
+    }),
+  )
+
+  await step('a printed chart fits the place it has on the sheet, whatever the screen was', () =>
+    using('chart on paper', {}, async (page) => {
+      await signIn(page, 'manager')
+      const sizes = []
+      for (const path of ['/reports/valuation', `/items/${sellItem.id}`]) {
+        await open(page, path)
+        await page.waitForSelector('figure svg[width]')
+        await settle(page)
+        await page.emulateMediaType('print')
+        // In one go: the browser draws the sheet before the chart can measure its new place.
+        const { place, charts } = await page.evaluate(() => {
+          const size = (el) => [el.getBoundingClientRect().width, el.getBoundingClientRect().height]
+          window.dispatchEvent(new Event('beforeprint'))
+          const figure = document.querySelector('figure')
+          Object.assign(figure.style, { width: '480px', height: '240px', flex: 'none' })
+          return { place: size(figure), charts: [...figure.querySelectorAll('svg[data-paper]')].map(size) }
+        })
+        await page.emulateMediaType('screen')
+        must(charts.length > 0, `no chart is made ready for paper on ${path}`)
+        for (const [width, height] of charts) {
+          sizes.push(`${Math.round(width)} × ${Math.round(height)}`)
+          must(
+            width <= place[0] + 1 && height <= place[1] + 1,
+            `${path}: ${width} × ${height} px in a place of ${place.join(' × ')}`,
+          )
+        }
+      }
+      return sizes.join(', ')
+    }),
+  )
+
+  await step('a printed purchase order shows its last column in both languages', () =>
+    using('columns on paper', {}, async (page) => {
+      const orders = await manager.get('/api/purchase-orders?limit=50')
+      const { id, number } = orders.reduce((a, b) => (b.totalFils > a.totalFils ? b : a))
+      await signIn(page, 'manager')
+      // A4 less the margins that Chrome prints with.
+      await page.setViewport({ width: 718, height: 1000 })
+      await page.emulateMediaType('print')
+      for (const prefix of ['', '/ar']) {
+        await open(page, `${prefix}/purchase-orders/${id}`)
+        await page.waitForSelector('[data-po-lines] tbody tr')
+        await settle(page)
+        const { table, sheet } = await page.evaluate(() => {
+          const table = document.querySelector('[data-po-lines]')
+          return { table: table.scrollWidth, sheet: table.parentElement.clientWidth }
+        })
+        must(table <= sheet + 1, `${number}${prefix}: the lines are ${table} px wide on ${sheet}`)
+      }
       return number
     }),
   )

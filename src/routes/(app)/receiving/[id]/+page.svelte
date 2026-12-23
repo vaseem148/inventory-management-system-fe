@@ -34,6 +34,7 @@
 
   const open = $derived(data.po.lines.filter((line) => line.remaining > 0))
   const can = $derived(session.can('admin', 'manager', 'staff'))
+  const arrived = $derived(open.some((line) => (form[line.id]?.qty ?? 0) > 0))
 
   $effect(() => {
     for (const line of open) {
@@ -77,7 +78,8 @@
     )
     busy = false
     if (done) {
-      for (const line of lines) delete form[line.lineId]
+      // What is still missing has not arrived yet: it starts at 0, so a second click books nothing more.
+      for (const line of lines) form[line.lineId].qty = 0
       if (done.status === 'received') await goto(href('/receiving'))
     }
   }
@@ -176,7 +178,7 @@
     </ul>
     {#if can}
       <div class="sticky bottom-0 mt-4 flex justify-end border-t bg-background/90 py-3 backdrop-blur">
-        <Button type="submit" size="lg" disabled={busy} data-receive-submit>
+        <Button type="submit" size="lg" disabled={busy || !arrived} data-receive-submit>
           <PackageCheck />{m.receive_now()}
         </Button>
       </div>

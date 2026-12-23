@@ -96,8 +96,9 @@
         data(api.POST('/api/purchase-orders', { params: { header: { 'Idempotency-Key': key } }, body })),
       { success: (po) => m.po_created_done({ number: po.number }), refresh: false },
     )
-    busy = false
     if (po) await goto(href(`/purchase-orders/${po.id}`))
+    // Only now: a second click while the page changes would save the same order again.
+    busy = false
   }
 </script>
 

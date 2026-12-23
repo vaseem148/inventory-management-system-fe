@@ -34,13 +34,14 @@
       (key) => data(api.POST('/api/transfers', { params: { header: { 'Idempotency-Key': key } }, body })),
       { success: (t) => m.tr_created_done({ number: t.number }), refresh: false },
     )
-    busy = false
     if (made) {
       open = false
       lines = []
       note = ''
       await goto(href(`/transfers/${made.id}`))
     }
+    // Only now: a second click while the page changes would be a second transfer.
+    busy = false
   }
 </script>
 

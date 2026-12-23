@@ -304,9 +304,23 @@
   .scroll-thin {
     overflow: visible;
   }
+  /* A sheet is narrower than the screen and does not scroll: long headings wrap, so the last column stays on it. */
+  .table th {
+    white-space: normal;
+  }
+  .table :is(th, td):not(:first-child, :last-child) {
+    padding-inline: 0.375rem;
+  }
+  /* The drawing keeps its proportions and fits its place both ways. */
   main svg[data-paper] {
     width: 100%;
-    height: auto;
+    height: 100%;
+  }
+  /* The layer for tooltips around the drawing has the size of the screen in pixels, so 100 % would be that. */
+  main figure [class*='lc-tooltip-context'] {
+    position: static !important;
+    width: 100% !important;
+    height: 100% !important;
   }
   [data-sonner-toaster] {
     display: none !important;

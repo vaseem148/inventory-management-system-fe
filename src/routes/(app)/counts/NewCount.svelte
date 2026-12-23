@@ -83,12 +83,13 @@
         refresh: false,
       },
     )
-    busy = false
     if (made) {
       open = false
       items = []
       await goto(href(`/counts/${made.id}`))
     }
+    // Only now: a second click while the page changes would start a count of the next places.
+    busy = false
   }
 </script>
 

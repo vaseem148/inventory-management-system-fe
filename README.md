@@ -120,7 +120,7 @@ pnpm screenshots               # the pictures of this page
 
 ## Tests
 
-80 unit tests (14 files, about 6 seconds) and 47 browser checks (about 5 minutes), all green in the last run.
+80 unit tests (14 files, about 6 seconds) and 52 browser checks (about 5 minutes), all green in the last run.
 
 - **Units** (vitest): the outbox (order, backoff, a refusal kept with its reason, waking up when the network returns),
   the proxy's header rules, money, numbers and Dubai dates in both languages, GS1 check digits and scanner input, the
@@ -154,8 +154,8 @@ pnpm screenshots               # the pictures of this page
     never stands under the address of the next one while that loads, and of two answers the one asked for last stays;
   - signing out ends every tab; an API that is away for a while, or two quick reloads, sign nobody out; the sign-in page
     says that the API is away and goes on when it is back; a page that was left does not keep its live stream open;
-  - a printed purchase order is the document alone, dark on white, also from the dark theme; the keyboard gets past the
-    menu; viewer and staff get none of the buttons that the API would refuse.
+  - a printed purchase order is the document alone, dark on white, also from the dark theme, with whole charts and every
+    column in both languages; the keyboard gets past the menu; viewer and staff get none of the buttons that the API would refuse.
 
 ## Deploy
 
